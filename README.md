@@ -1,6 +1,18 @@
-# RepoSutra AI
+# RepoSutra AI — GitHub-Native Visual, Prototype & Code Agent
+
+[![Live on Cloud Run](https://img.shields.io/badge/Live_Demo-Google_Cloud_Run-2F81F7?style=for-the-badge&logo=googlecloud&logoColor=white)](https://reposutra-ai-537137385258.asia-southeast1.run.app)
+[![GitHub Pages](https://img.shields.io/badge/Mirror-GitHub_Pages-238636?style=for-the-badge&logo=githubpages&logoColor=white)](https://bhuyanamitnishanka-debug.github.io/RepoSutra-AI/)
+[![GitHub Repository](https://img.shields.io/badge/Source-RepoSutra--AI-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/bhuyanamitnishanka-debug/RepoSutra-AI)
+[![Codespaces Ready](https://img.shields.io/badge/Dev-GitHub_Codespaces-6E40C9?style=for-the-badge&logo=github&logoColor=white)](https://github.com/bhuyanamitnishanka-debug/RepoSutra-AI/blob/main/.devcontainer/devcontainer.json)
 
 **RepoSutra AI** is a GitHub-native, multi-agent software engineering workspace that brings live repository browsing, Monaco code editing, visual-to-code transcription, external AI prompt bridging, trace-driven tool improvement, and Pull Request publishing into a single browser application.
+
+## Key Architectural Highlights
+
+- **Dual Live Deployment:** Full-stack Express + Vite app on Google Cloud Run (`server.ts` with server-side Gemini AI) plus a static frontend build on GitHub Pages for instant browser access.
+- **Zero Committed Keys:** No API keys or GitHub tokens are stored in this repository. Gemini runs server-side via `GEMINI_API_KEY`; the optional fine-grained GitHub token stays strictly in browser memory for Pull Request publishing.
+- **Multi-AI Prompt Bridge:** One-click context packaging and paste-back patch parsing for external AI assistants alongside built-in server-side Gemini orchestration.
+- **GitHub-Native V2.1 Automation:** Includes hardened GitHub Actions workflows (`static.yml`, `reposutra-agent.yml`, `copilot-issue-control.yml`), Python vision/code agents, multilingual Issue Templates, and a valid `.devcontainer/devcontainer.json` for GitHub Codespaces.
 
 ---
 
@@ -8,8 +20,8 @@
 
 | Environment | URL | Capabilities |
 | --- | --- | --- |
+| **Full-Stack AI App (Google Cloud Run)** | [https://reposutra-ai-537137385258.asia-southeast1.run.app](https://reposutra-ai-537137385258.asia-southeast1.run.app) | Runs `server.ts` with server-side `GEMINI_API_KEY` for live multi-agent AI, Visual Lab transcription/code generation, and media proxying. |
 | **GitHub Pages (Static Frontend)** | [https://bhuyanamitnishanka-debug.github.io/RepoSutra-AI/](https://bhuyanamitnishanka-debug.github.io/RepoSutra-AI/) | Builds `./dist` via `.github/workflows/static.yml` (`VITE_BASE_PATH=/RepoSutra-AI/`). Runs client-side features only (no Express backend). |
-| **Full-Stack AI App** | [https://ais-pre-tpvtkmnrpxburmzu273yuj-584664573496.asia-southeast1.run.app](https://ais-pre-tpvtkmnrpxburmzu273yuj-584664573496.asia-southeast1.run.app) | Runs `server.ts` with server-side `GEMINI_API_KEY` for live multi-agent AI, Visual Lab transcription/code generation, and media proxying. |
 
 > **Why `.github/workflows/static.yml` was updated:** GitHub's default `static.yml` serves raw source files (so a Vite `index.html` pointing to `/src/main.tsx` will not run in the browser), and plain `npm install` hits an `ERESOLVE` peer conflict between `esbuild@^0.25.0` and `vite@8`. The updated `static.yml` installs the exact locked tree via `oven-sh/setup-bun@v2` + `bun install --frozen-lockfile`, compiles the production bundle to `./dist` with `VITE_BASE_PATH="/${{ github.event.repository.name }}/"`, adds `.nojekyll`, and deploys `./dist` via `actions/deploy-pages@v5`.
 
@@ -27,9 +39,9 @@
 
 ### Enabling & Verifying GitHub Pages
 
-1. Push the updated `.github/workflows/static.yml`, `vite.config.ts`, `src/lib/sampleWorkspace.ts`, and `README.md` to `main`.
+1. Push the updated `.github/workflows/static.yml`, `vite.config.ts`, `src/lib/sampleWorkspace.ts`, `.devcontainer/devcontainer.json`, and `README.md` to `main`.
 2. In GitHub, open **Settings → Pages** and confirm **Source** is set to **GitHub Actions**.
-3. Open **Actions → Deploy Vite app to GitHub Pages** and verify both `build` and `deploy` jobs finish green.
+3. Open **Actions → Deploy RepoSutra AI to GitHub Pages** and verify both `build` and `deploy` jobs finish green.
 4. Visit `https://bhuyanamitnishanka-debug.github.io/RepoSutra-AI/` (note that the live site updates once the workflow succeeds on GitHub—not merely from committing files).
 
 ---
@@ -154,11 +166,21 @@ Before running the exported workflows in your GitHub repository:
 ## Verification Status
 
 **Verified in this project:**
-- Production build (`npm run build`) and TypeScript check (`tsc --noEmit`).
-- Python syntax verification (`python3 -m py_compile`) on both exported V2.1 agent scripts (`agents/visual_analyzer.py` and `agents/code_generator.py`).
+- Production build (`npm run build`), subpath GitHub Pages build (`VITE_BASE_PATH=/RepoSutra-AI/`), and TypeScript check (`tsc --noEmit`).
+- Node 22 production server startup (`NODE_ENV=production node server.ts` returning HTTP `200` on `/api/health`).
+- JSON validation of `.devcontainer/devcontainer.json` and Python syntax verification (`python3 -m py_compile`) on both exported V2.1 agent scripts (`agents/visual_analyzer.py` and `agents/code_generator.py`).
 
 **Requires live testing in your own GitHub repository:**
 - Running `.github/workflows/reposutra-agent.yml` and `.github/workflows/copilot-issue-control.yml` inside GitHub Actions.
 - Live Gemini REST API calls from the Python scripts using your GitHub Actions `GEMINI_API_KEY` secret.
 - Manual GitHub Copilot Coding Agent assignment on supported GitHub plans.
 - Manual security review and scientific/domain accuracy testing of any generated HTML/CSS/JS output (static checks verify size and HTML tags only).
+
+---
+
+## Author & Collaboration
+
+Built by **Amit Nishanka Bhuyan** — [GitHub Profile](https://github.com/bhuyanamitnishanka-debug)
+
+Feedback, issues, and open-source contributions are welcome via Pull Request on [RepoSutra-AI](https://github.com/bhuyanamitnishanka-debug/RepoSutra-AI).
+

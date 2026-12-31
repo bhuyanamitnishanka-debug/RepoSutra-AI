@@ -1,4 +1,4 @@
-import { ChangeEvent, useMemo, useRef, useState } from 'react';
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckSquare,
   Copy,
@@ -95,6 +95,12 @@ export function VisualLabView({
     return fileContents.get('end_product.html') ?? '';
   });
 
+  useEffect(() => {
+    if (proposedCode.trim() && /\.html?$/i.test(targetOutputPath.trim() || 'end_product.html')) {
+      setPreviewHtml(proposedCode);
+    }
+  }, [proposedCode, targetOutputPath]);
+
   const selectedEntry = useMemo(
     () => mediaEntries.find((m) => m.path === selectedMediaPath) ?? null,
     [mediaEntries, selectedMediaPath]
@@ -182,19 +188,23 @@ export function VisualLabView({
     }
 
     // Built-in local static image asset: read bytes into data URL for server route
-    const resp = await fetch(activeMedia.src);
-    if (!resp.ok) {
-      setLocalError('Could not load the selected sketch asset.');
-      return;
+    try {
+      const resp = await fetch(activeMedia.src);
+      if (!resp.ok) {
+        setLocalError('Could not load the selected sketch asset.');
+        return;
+      }
+      const blob = await resp.blob();
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result ?? ''));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+      await onTranscribe({ dataUrl, fileName: activeMedia.name });
+    } catch {
+      setLocalError('Unable to read the selected sketch asset. Try uploading it locally instead.');
     }
-    const blob = await resp.blob();
-    const dataUrl = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result ?? ''));
-      reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(blob);
-    });
-    await onTranscribe({ dataUrl, fileName: activeMedia.name });
   };
 
   const buildTranscribePrompt = () =>
