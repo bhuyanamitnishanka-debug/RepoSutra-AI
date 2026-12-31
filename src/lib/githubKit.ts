@@ -580,8 +580,11 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies (locked via bun.lock)
+        run: bun install --frozen-lockfile
 
       - name: Build Vite production bundle for GitHub Pages
         env:
@@ -610,6 +613,45 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+`,
+  },
+  {
+    id: 'devcontainer-config',
+    path: '.devcontainer/devcontainer.json',
+    title: 'GitHub Codespaces Devcontainer',
+    description:
+      'Valid Codespaces configuration using the Node 22 TypeScript image, Python 3.12, GitHub CLI, Copilot extensions, and forwarded port 3000.',
+    language: 'json',
+    content: `{
+  "name": "RepoSutra AI - GitHub Codespaces Workspace",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.12"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "GitHub.copilot",
+        "GitHub.copilot-chat",
+        "GitHub.vscode-pull-request-github",
+        "ms-python.python",
+        "dbaeumer.vscode-eslint",
+        "bradlc.vscode-tailwindcss"
+      ]
+    }
+  },
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "RepoSutra AI Dev Server",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "if command -v bun >/dev/null 2>&1; then bun install --frozen-lockfile; else npm install --legacy-peer-deps --no-audit --no-fund; fi && echo 'RepoSutra AI Codespace ready. Run npm run dev to start port 3000.'"
+}
 `,
   },
   {

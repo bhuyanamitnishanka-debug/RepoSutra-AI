@@ -1,0 +1,30 @@
+{
+  "name": "RepoSutra AI - GitHub Codespaces Workspace",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.12"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "GitHub.copilot",
+        "GitHub.copilot-chat",
+        "GitHub.vscode-pull-request-github",
+        "ms-python.python",
+        "dbaeumer.vscode-eslint",
+        "bradlc.vscode-tailwindcss"
+      ]
+    }
+  },
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "RepoSutra AI Dev Server",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "if command -v bun >/dev/null 2>&1; then bun install --frozen-lockfile; else npm install --legacy-peer-deps --no-audit --no-fund; fi && echo 'RepoSutra AI Codespace ready. Run npm run dev to start port 3000.'"
+}

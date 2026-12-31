@@ -28,8 +28,11 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies (locked via bun.lock)
+        run: bun install --frozen-lockfile
 
       - name: Build Vite production bundle for GitHub Pages
         env:
