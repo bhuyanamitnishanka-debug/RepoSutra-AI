@@ -544,6 +544,75 @@ if __name__ == "__main__":
 `,
   },
   {
+    id: 'workflow-pages-deploy',
+    path: '.github/workflows/static.yml',
+    title: 'GitHub Pages Vite Deploy Workflow',
+    description:
+      'Builds the Vite production bundle into dist/ with dynamic VITE_BASE_PATH and verifies no raw /src/main.tsx remains before deploying to GitHub Pages.',
+    language: 'yaml',
+    content: `name: Deploy RepoSutra AI to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build Vite production bundle for GitHub Pages
+        env:
+          VITE_BASE_PATH: /\${{ github.event.repository.name }}/
+        run: |
+          npm run build
+          touch dist/.nojekyll
+          test -f dist/index.html
+          ! grep -q '/src/main.tsx' dist/index.html
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload built dist artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: \${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+`,
+  },
+  {
     id: 'workflow-issue-pr',
     path: '.github/workflows/reposutra-pr-issue-agent.yml',
     title: 'Optional AI Issue & PR Commenter',
