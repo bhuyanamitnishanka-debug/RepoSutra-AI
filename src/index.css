@@ -1,0 +1,77 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+  --rs-bg: #ffffff;
+  --rs-panel: #f6f8fa;
+  --rs-elevated: #ffffff;
+  --rs-border: #d0d7de;
+  --rs-border-subtle: #e5e9ee;
+  --rs-text: #1f2328;
+  --rs-muted: #656d76;
+  --rs-accent: #0969da;
+  --rs-accent-hover: #0550ae;
+  --rs-accent-soft: rgba(9, 105, 218, 0.1);
+  color-scheme: light;
+}
+
+.dark {
+  --rs-bg: #0d1117;
+  --rs-panel: #161b22;
+  --rs-elevated: #1c2128;
+  --rs-border: #30363d;
+  --rs-border-subtle: #21262d;
+  --rs-text: #e6edf3;
+  --rs-muted: #8b949e;
+  --rs-accent: #2f81f7;
+  --rs-accent-hover: #58a6ff;
+  --rs-accent-soft: rgba(47, 129, 247, 0.14);
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  font-family: var(--font-sans);
+  background-color: var(--rs-bg);
+  color: var(--rs-text);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle engineering scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 148, 158, 0.28);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 148, 158, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

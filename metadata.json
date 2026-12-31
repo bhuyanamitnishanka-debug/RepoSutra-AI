@@ -1,0 +1,6 @@
+{
+  "name": "RepoSutra AI",
+  "description": "GitHub-native multi-agent software engineering workspace with Monaco code editing, visual-to-code studio, Multi-AI Prompt Bridge, and an Agentic Control Plane.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
