@@ -4,6 +4,36 @@
 
 ---
 
+## Live Deployments & GitHub Pages
+
+| Environment | URL | Capabilities |
+| --- | --- | --- |
+| **GitHub Pages (Static Frontend)** | [https://bhuyanamitnishanka-debug.github.io/RepoSutra-AI/](https://bhuyanamitnishanka-debug.github.io/RepoSutra-AI/) | Builds `./dist` via `.github/workflows/static.yml` (`VITE_BASE_PATH=/RepoSutra-AI/`). Runs client-side features only (no Express backend). |
+| **Full-Stack AI App** | [https://ais-pre-tpvtkmnrpxburmzu273yuj-584664573496.asia-southeast1.run.app](https://ais-pre-tpvtkmnrpxburmzu273yuj-584664573496.asia-southeast1.run.app) | Runs `server.ts` with server-side `GEMINI_API_KEY` for live multi-agent AI, Visual Lab transcription/code generation, and media proxying. |
+
+> **Why `.github/workflows/static.yml` was updated:** GitHub's default `static.yml` serves raw source files (so a Vite `index.html` pointing to `/src/main.tsx` will not run in the browser). The updated `static.yml` installs dependencies with `npm install --no-audit --no-fund` (since this repo uses `bun.lock` rather than `package-lock.json`), compiles the production bundle to `./dist` with `VITE_BASE_PATH="/${{ github.event.repository.name }}/"`, adds `.nojekyll`, and deploys `./dist` via `actions/deploy-pages@v4`.
+
+### What Works on GitHub Pages vs. Full-Stack Server
+
+| Feature | GitHub Pages (Static) | Full-Stack (`server.ts`) |
+| --- | :---: | :---: |
+| Sample workspace & live public GitHub repo sync | Yes | Yes |
+| Monaco Editor, side-by-side Diff Review, patch engine | Yes | Yes |
+| AI Bridge (copy context prompts & paste-back patch parser) | Yes | Yes |
+| Control Plane (local IndexedDB traces & `v0.1.0` → `v0.2.0` tools) | Yes | Yes |
+| ZIP export, changed-files JSON export, & branch-based PR publishing | Yes | Yes |
+| Server-side Gemini AI (`/api/ai/agent`, `/api/ai/transcribe`, `/api/ai/generate-code`, `/api/ai/improve-agent`) | No | Yes |
+| GitHub raw media proxy (`/api/github/media`) | No | Yes |
+
+### Enabling & Verifying GitHub Pages
+
+1. Push the updated `.github/workflows/static.yml`, `vite.config.ts`, `src/lib/sampleWorkspace.ts`, and `README.md` to `main`.
+2. In GitHub, open **Settings → Pages** and confirm **Source** is set to **GitHub Actions**.
+3. Open **Actions → Deploy Vite app to GitHub Pages** and verify both `build` and `deploy` jobs finish green.
+4. Visit `https://bhuyanamitnishanka-debug.github.io/RepoSutra-AI/` (note that the live site updates once the workflow succeeds on GitHub—not merely from committing files).
+
+---
+
 ## Workspace Modules
 
 1. **Code Studio** — Three-column IDE with live GitHub repository tree sync, tabbed Monaco editor, side-by-side Diff Review (search-and-replace patch engine with conflict checks), and an AI Engineering Console (Repository, Developer, Debugging, Security, Testing, and Review roles).

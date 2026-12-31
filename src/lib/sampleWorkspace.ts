@@ -1,8 +1,7 @@
 import { RepoFileEntry, RepoMeta } from '../types';
 
 export const SAMPLE_SKETCH_PATH = 'sketches/cooling-control-flowchart.jpg';
-export const SAMPLE_SKETCH_URL =
-  '/src/assets/images/sample_flowchart_sketch_1798731638626.jpg';
+export const SAMPLE_SKETCH_URL = `${import.meta.env.BASE_URL}src/assets/images/sample_flowchart_sketch_1798731638626.jpg`;
 
 export const SAMPLE_META: RepoMeta = {
   name: 'reposutra/cooling-controller-sample',
